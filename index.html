@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Ti 💙 | Ohana</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Fredoka:wght@400;600&family=Homemade+Apple&family=Playfair+Display:ital,wght@0,600;1,500&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --stitch-dark: #0b1938;
+            --stitch-blue: #1a56b0;
+            --stitch-light: #4fa3e3;
+            --stitch-cyan: #8ce0ff;
+            --stitch-ear: #c88ce0;
+            --glass: rgba(13, 31, 71, 0.78);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background:
+                radial-gradient(circle at 20% 15%, rgba(79, 163, 227, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 80% 25%, rgba(200, 140, 224, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at top, #183d82 0%, #091530 55%, #050a18 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ESTRELLAS DEL FONDO  */
+        .stars-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                radial-gradient(2px 2px at 12% 20%, rgba(255,255,255,0.85), transparent),
+                radial-gradient(1.5px 1.5px at 28% 70%, rgba(140,224,255,0.8), transparent),
+                radial-gradient(2px 2px at 45% 35%, rgba(255,255,255,0.7), transparent),
+                radial-gradient(1.5px 1.5px at 67% 15%, rgba(255,182,213,0.8), transparent),
+                radial-gradient(2px 2px at 82% 60%, rgba(255,255,255,0.85), transparent),
+                radial-gradient(1.5px 1.5px at 91% 30%, rgba(140,224,255,0.75), transparent),
+                radial-gradient(2px 2px at 53% 85%, rgba(255,255,255,0.7), transparent);
+            background-size: 380px 380px;
+            animation: twinkleBg 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkleBg {
+            0% { opacity: 0.55; }
+            100% { opacity: 1; }
+        }
+
+        /* LETRA DE FONDO SINCRONIZADA */
+        .lyrics-bg-layer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+            text-align: center;
+            opacity: 0.22;
+            transition: opacity 0.45s ease;
+        }
+
+        .lyrics-bg-layer.active {
+            display: flex;
+        }
+
+        .lyrics-bg-layer.paused {
+            opacity: 0.07;
+        }
+
+        .lyrics-bg-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: clamp(1.9rem, 4.8vw, 4rem);
+            line-height: 1.32;
+            max-width: 920px;
+            color: #d8f3ff;
+            text-shadow: 0 0 28px rgba(140, 224, 255, 0.45);
+        }
+
+        .lyric-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.05em;
+            background: var(--stitch-cyan);
+            margin-left: 4px;
+            vertical-align: middle;
+            animation: blinkCursor 0.85s infinite;
+        }
+
+        @keyframes blinkCursor {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        /* LLUVIA DE FLORES SVG CAYENDO */
+        #flower-rain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            overflow: hidden;
+        }
+
+        .falling-flower {
+            position: fixed;
+            top: -60px;
+            user-select: none;
+            pointer-events: none;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.42));
+            animation: fallAndSway linear forwards;
+        }
+
+        .falling-flower svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            overflow: visible;
+        }
+
+        @keyframes fallAndSway {
+            0% {
+                transform: translate3d(0, -50px, 0) rotate(0deg) scale(0.88);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.96;
+            }
+            50% {
+                transform: translate3d(var(--sway, 35px), 50vh, 0) rotate(180deg) scale(1.06);
+            }
+            90% {
+                opacity: 0.92;
+            }
+            100% {
+                transform: translate3d(calc(var(--sway, 35px) * -0.5), 108vh, 0) rotate(360deg) scale(0.94);
+                opacity: 0;
+            }
+        }
+
+        /* PANTALLA DE BLOQUEO */
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #132d63 0%, #060b19 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            text-align: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #login-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .login-box {
+            background: var(--glass);
+            border: 2px solid var(--stitch-light);
+            border-radius: 25px;
+            padding: 35px 25px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 0 35px rgba(79, 163, 227, 0.35);
+            backdrop-filter: blur(10px);
+        }
+
+        .login-box h1 {
+            font-family: 'Fredoka', sans-serif;
+            color: var(--stitch-cyan);
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .login-box p {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            color: #d6e9ff;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 15px;
+            border: 2px solid var(--stitch-blue);
+            background: rgba(6, 13, 31, 0.8);
+            color: #fff;
+            font-size: 1.2rem;
+            text-align: center;
+            font-family: 'Fredoka', sans-serif;
+            letter-spacing: 2px;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        .login-box input:focus {
+            border-color: var(--stitch-cyan);
+            box-shadow: 0 0 12px rgba(140, 224, 255, 0.5);
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--stitch-light), var(--stitch-blue));
+            color: white;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .login-box button:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 20px rgba(79, 163, 227, 0.6);
+        }
+
+        #error-msg {
+            color: #ff7b9c;
+            margin-top: 12px;
+            font-weight: 700;
+            min-height: 22px;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+        #main-content {
+            display: none;
+            position: relative;
+            z-index: 2;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 35px 20px 90px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+            padding: 25px 20px;
+            background: rgba(13, 33, 77, 0.45);
+            border: 1px solid rgba(140, 224, 255, 0.25);
+            border-radius: 28px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        .stitch-avatar {
+            width: 150px;
+            height: auto;
+            filter: drop-shadow(0 10px 22px rgba(79, 163, 227, 0.55));
+            animation: floatStitch 3.5s ease-in-out infinite;
+        }
+
+        @keyframes floatStitch {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-12px) rotate(2deg); }
+        }
+
+        header h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2.4rem;
+            color: var(--stitch-cyan);
+            margin-top: 10px;
+            text-shadow: 0 2px 12px rgba(79, 163, 227, 0.45);
+        }
+
+        header p {
+            color: #d4eaff;
+            font-size: 1.12rem;
+            margin-top: 8px;
+        }
+
+        .date-pill {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: rgba(79, 163, 227, 0.18);
+            border: 1px solid rgba(140, 224, 255, 0.5);
+            color: #aee8ff;
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        /* Control de música flotante */
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 900;
+            background: linear-gradient(135deg, #256bd6, #133b7a);
+            border: 2px solid var(--stitch-cyan);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 50px;
+            font-family: 'Fredoka', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s ease;
+        }
+
+        .music-control:hover {
+            transform: scale(1.04);
+        }
+
+        /* CARTA */
+        .letter-section {
+            margin: 30px auto 50px;
+            max-width: 680px;
+            text-align: center;
+        }
+
+        .letter-section h2 {
+            font-family: 'Fredoka', sans-serif;
+            color: var(--stitch-cyan);
+            font-size: 1.65rem;
+            margin-bottom: 16px;
+            text-shadow: 0 2px 12px rgba(79, 163, 227, 0.35);
+        }
+
+        .letter-paper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3 / 4.25;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 28px rgba(79, 163, 227, 0.25);
+            border: 2px solid rgba(140, 224, 255, 0.45);
+            background: #ffffff;
+        }
+
+        .letter-paper img.letter-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .letter-overlay-grid {
+            position: absolute;
+            inset: 0;
+            padding: 11% 6.5% 8.5%;
+            display: grid;
+            grid-template-columns: 1fr 0.72fr 1fr;
+            gap: 8px;
+            align-items: stretch;
+        }
+
+        .letter-col {
+            font-family: 'Homemade Apple', cursive;
+            color: #16294f;
+            font-size: clamp(0.62rem, 1.38vw, 0.96rem);
+            line-height: 1.56;
+            text-align: left;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+            overflow: hidden;
+        }
+
+        .letter-center-spacer {
+            pointer-events: none;
+        }
+
+        /* RAMO DE FLORES */
+        .bouquet-section {
+            background: rgba(6, 12, 28, 0.88);
+            border: 2px solid rgba(79, 163, 227, 0.65);
+            border-radius: 25px;
+            padding: 24px 20px;
+            margin: 30px auto 55px;
+            text-align: center;
+            box-shadow: 0 0 35px rgba(26, 86, 176, 0.45);
+            max-width: 720px;
+        }
+
+        .bouquet-section h2 {
+            font-family: 'Fredoka', sans-serif;
+            color: #ff8fb1;
+            margin-bottom: 14px;
+            font-size: 1.55rem;
+        }
+
+        #bouquet-canvas {
+            width: 100%;
+            max-width: 550px;
+            height: 450px;
+            display: block;
+            margin: 0 auto;
+            border-radius: 16px;
+            background: #030711;
+            border: 1px solid rgba(140, 224, 255, 0.2);
+        }
+
+        /* GALERÍA */
+        .gallery-title {
+            text-align: center;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2.05rem;
+            color: var(--stitch-cyan);
+            margin-bottom: 32px;
+            text-shadow: 0 2px 12px rgba(79, 163, 227, 0.35);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .memory-card {
+            background: var(--glass);
+            border: 1.5px solid rgba(140, 224, 255, 0.38);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(8px);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .memory-card:hover {
+            transform: translateY(-7px);
+            border-color: var(--stitch-cyan);
+            box-shadow: 0 16px 34px rgba(79, 163, 227, 0.28);
+        }
+
+        .photo-wrapper {
+            width: 100%;
+            height: 320px;
+            background: #09132b;
+            overflow: hidden;
+            position: relative;
+            cursor: zoom-in;
+        }
+
+        .photo-wrapper::after {
+            content: "";
+            position: absolute;
+            inset: auto 0 0 0;
+            height: 65px;
+            background: linear-gradient(to top, rgba(13, 31, 71, 0.85), transparent);
+            pointer-events: none;
+        }
+
+        .photo-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .memory-card:hover .photo-wrapper img {
+            transform: scale(1.05);
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 2;
+            background: rgba(11, 25, 56, 0.88);
+            border: 1px solid var(--stitch-cyan);
+            color: var(--stitch-cyan);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.85rem;
+        }
+
+        .poem-box {
+            padding: 22px;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: linear-gradient(180deg, rgba(18, 44, 99, 0.35) 0%, rgba(9, 21, 48, 0.7) 100%);
+        }
+
+        .poem-box p {
+            font-size: 1.05rem;
+            line-height: 1.68;
+            color: #f2f8ff;
+            font-style: italic;
+            white-space: pre-line;
+        }
+
+        .poem-box .deco {
+            margin-top: 14px;
+            color: var(--stitch-ear);
+            font-size: 1.25rem;
+            letter-spacing: 3px;
+        }
+
+        /* MODAL PARA VER FOTO EN GRANDE */
+        #photo-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(3, 7, 18, 0.9);
+            backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #photo-modal.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #0e224d;
+            border: 2px solid var(--stitch-cyan);
+            border-radius: 24px;
+            max-width: 520px;
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 0 40px rgba(79, 163, 227, 0.4);
+        }
+
+        .modal-card img {
+            width: 100%;
+            max-height: 60vh;
+            object-fit: contain;
+            border-radius: 16px;
+            background: #060d1f;
+            margin-bottom: 14px;
+        }
+
+        .modal-card p {
+            font-style: italic;
+            line-height: 1.6;
+            color: #eef6ff;
+            white-space: pre-line;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            background: rgba(11, 25, 56, 0.9);
+            color: #fff;
+            border: 1px solid var(--stitch-cyan);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 65px;
+            padding: 20px;
+            color: #9be6ff;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Estrellas de fondo -->
+    <div class="stars-layer"></div>
+
+    <!-- Letra flotando en el fondo -->
+    <div class="lyrics-bg-layer" id="lyrics-bg-layer">
+        <div class="lyrics-bg-text">
+            <span id="typed-lyric"></span><span class="lyric-cursor"></span>
+        </div>
+    </div>
+
+    <!-- Contenedor de flores SVG cayendo -->
+    <div id="flower-rain"></div>
+
+    <audio id="bg-music" loop>
+        <source src="cancion.mp3" type="audio/mpeg">
+        Tu navegador no soporta el audio.
+    </audio>
+
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h1>💙 Acceso Especial 💙</h1>
+            <p>Para acceder, escribe la fecha exacta en que nos conocimos:</p>
+            <input type="text" id="date-input" placeholder="DD/MM/AAAA" maxlength="10" autocomplete="off">
+            <button onclick="checkDate()">Entrar ✨</button>
+            <div id="error-msg"></div>
+        </div>
+    </div>
+
+    <!-- CONTENIDO DE LA PÁGINA-->
+    <div id="main-content">
+        <button class="music-control" onclick="toggleMusic()" id="music-btn">🎵 Pausar Música</button>
+
+        <header>
+            <img src="stitch.png" alt="Stitch" class="stitch-avatar">
+            <h1>Desde el 10/10/2025... 💙</h1>
+            <p>"Ohana significa familia, y tú te volviste mi lugar favorito."</p>
+            <div class="date-pill">🌺 10 de octubre de 2025 • Nuestro inicio ✨</div>
+        </header>
+
+        <!--CARTA SOBRE LA IMAGEN DE STITCH-->
+        <section class="letter-section">
+            <h2>Una carta para ti 💌</h2>
+            <div class="letter-paper">
+                <img src="cartaxd.jfif" alt="Carta de Stitch" class="letter-bg">
+                <div class="letter-overlay-grid">
+                    <div class="letter-col">
+                        Desde mi punto de vista, querida, yo sé que usted no comprende la belleza que lleva consigo, no la de los espejos ni la que se presume en una fotografía, sino esa que aparece cuando usted sonríe o cuando alguien tiene la suerte de encontrarla distraída.
+                    </div>
+                    <div class="letter-center-spacer"></div>
+                    <div class="letter-col">
+                        Yo sé que sus ojos guardan la profundidad serena del café oscuro al amanecer y que su voz tiene los más dulces cánticos que mi corazón puede escuchar; sé que sus manos podrían sostener la delicadeza de una flor sin hacerla temblar, y que su presencia se parece a la primera luz después de una noche larga. Tal vez usted no lo vea, querida, pero desde mi punto de vista hay cosas hermosas en este mundo: los cielos llenos de estrellas, la primavera cuando vuelve, el mar cuando el sol toca, y luego está usted que hace que todas ellas parezcan intentos de imitar su belleza.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RAMO DE FLORES -->
+        <section class="bouquet-section">
+            <h2>Un ramito de flores</h2>
+            <canvas id="bouquet-canvas"></canvas>
+        </section>
+
+        <h2 class="gallery-title">✨ 14 Momentos, 14 Versos ✨</h2>
+
+        <div class="gallery-grid">
+
+            <!-- FOTO 1 Y POEMA 1-->
+            <div class="memory-card">
+                <div class="photo-wrapper" onclick="openModal(this)">
+                    <span class="card-badge">#01</span>
+                    <img src="foto1.jpg" alt="Recuerdo 1">
+                </div>
+                <div class="poem-box">
+                    <p>No fue casualidad aquel diez de octubre,
+                    fue el universo entero conspirando a mi favor,
+                    desde ese instante mi mirada te descubre
+                    como la estrella más brillante y con más fulgor.</p>
+                    <div class="deco">💙🌺</div>
+                </div>
+            </div>
+
+            <!--FOTO 2 Y POEMA 2-->
+            <div class="memory-card">
+                <div class="photo-wrapper" onclick="openModal(this)">
+                    <span class="card-badge">#02</span>
+                    <img src="foto2.jpg" alt="Recuerdo 2">
+                </div>
+                <div class="poem-box">
+                    <p>Tiene tu sonrisa una magia que desarma,
+                    un brillo tan puro que ilumina cualquier gris,
+                    cuando te veo el corazón se me desborda en calma
+                    y entiendo sin palabras lo que es ser feliz.</p>
+                    <div class="deco">✨💙</div>
+                </div>
+            </div>
+
+            <!--FOTO 3 Y POEMA 3-->
+            <div class="memory-card">
+                <div class="photo-wrapper" onclick="openModal(this)">
+                    <span class="card-badge">#03</span>
+                    <img src="foto3.jpg" alt="Recuerdo 3">
+                </div>
+                <div class="poem-box">
+                    <p>En tus ojos habita una galaxia entera,
+                    donde quisiera perderme sin mirar el reloj,
+                    eres la calma en medio de cualquier espera
+                    y el latido más bonito que me da valor.</p>
+                    <div class="deco">🌌💙</div>
+                </div>
+            </div>
+
+            <!--FOTO 4 Y POEMA 4-->
+            <div class="memory-card">
+                <div class="photo-wrapper" onclick="openModal(this)">
+                    <span class="card-badge">#04</span>
+                    <img src="foto4.jpg" alt="Recuerdo 4">
+                </div>
+                <div class="poem-box">
+                    <p>Como Stitch encontró en su mundo un hogar,
+                    así encontré yo en tu risa mi lugar seguro,
+                    no importa qué tan lejos nos toque caminar,
+                    contigo cada paso se vuelve más puro.</p>
+                    <div class="deco">🐾💙</div>
+                </div>
+            </div>
+
+            <!--FOTO 5 Y POEMA 5-->
+            <div class="memory-card">
+                <div class="photo-wrapper" onclick="openModal(this)">
+                    <span class="card-badge">#05</span>
+                    <img src="foto5.jpg" alt="Recuerdo 5">
+                </div>
+                <div class="poem-box">
+                    <p>Me encanta la forma en que miras la vida,
+                    tan dulce, tan única, tan llena de luz,
+                    eres esa historia que nunca se olvida,
+                    la melodía perfecta que tarareas tú.</p>
+                    <div class="deco">🎶💙</div>
+                </div>
+            </div>
+
+            <!--FOTO 6 Y POEMA 6-->
+            <div class="memory-card">
+                <div class="photo-wrapper" onclick="openModal(this)">
+                    <span class="card-badge">#06</span>
+                    <img src="foto6.jpg" alt="Recuerdo 6">
+                </div>
+                <div class="poem-box">
+                    <p>Si me dieran a elegir entre mil universos,
+                    en todos volvería a buscarte sin dudar,
+                    para escribirte de nuevo estos mismos versos
+                    y volverme de tu esencia a enamorar.</p>
+                    <div class="deco">💫💙</div>
+                </div>
+            </div>
+
+            <!--FOTO 7 Y POEMA 7-->
+            <div class="memory-card">
+                <div class="photo-wrapper" onclick="openModal(this)">
+                    <span class="card-badge">#07</span>
+                    <img src="foto7.jpg" alt="Recuerdo 7">
+                </div>
+                <div class="poem-box">
+                    <p>Cada detalle tuyo es una obra de arte,
+                    desde tus gestos tiernos hasta tu forma de hablar,
+                    no existe un solo día en que deje de pensarte
+                    ni un segundo en que no te quiera cuidar.</p>
+                    <div class="deco">🎨💙</div>
+                </div>
+            </div>
+
+            <!--FOTO 8 Y POEMA 8-->
+            <div class="memory-card">
+                <div class="photo-wrapper" onclick="openModal(this)">
+                    <span class="card-badge">#08</span>
+                    <img src="foto8.jpg" alt="Recuerdo 8">
+                </div>
+                <div class="poem-box">
+                    <p>Ni todas las flores de este jardín digital
+                    se comparan un poco con tu belleza real,
+                    eres primavera en medio de cualquier temporal
+                    y mi pensamiento favorito al despertar.</p>
+                    <div class="deco">🌸💙</div>
+                </div>
+            </div>
+
+            <!--FOTO 9 Y POEMA 9-->
+            <div class="memory-card">
+                <div class="photo-wrapper" onclick="openModal(this)">
+                    <span class="card-badge">#09</span>
+                    <img src="foto9.jpg" alt="Recuerdo 9">
+                </div>
+                <div class="poem-box">
+                    <p>Cuando todo afuera parece ir deprisa,
+                    basta con mirarte para detener el tiempo,
+                    tienes el poder de curar con tu sonrisa
+                    cualquier nube gris que traiga el viento.</p>
+                    <div class="deco">☁️💙</div>
+                </div>
+            </div>
+
+            <!--FOTO 10 Y POEMA 10-->
+            <div class="memory-card">
+                <div class="photo-wrapper" onclick="openModal(this)">
+                    <span class="card-badge">#10</span>
+                    <img src="foto10.jpg" alt="Recuerdo 10">
+                </div>
+                <div class="poem-box">
+                    <p>Diez de octubre quedó grabado en mi memoria
+                    como el inicio de mi capítulo mejor,
+                    contigo cada día se vuelve una gran historia
+                    escrita con cariño, ternura y amor.</p>
+                    <div class="deco">📖💙</div>
+                </div>
+            </div>
+
+            <!--FOTO 11 Y POEMA 11-->
+            <div class="memory-card">
+                <div class="photo-wrapper" onclick="openModal(this)">
+                    <span class="card-badge">#11</span>
+                    <img src="foto11.jpg" alt="Recuerdo 11">
+                </div>
+                <div class="poem-box">
+                    <p>Eres traviesa, dulce y extraordinaria,
+                    una mezcla perfecta difícil de explicar,
+                    en mi cielo oscuro fuiste esa luminaria
+                    que enseñó a mi pecho cómo volver a brillar.</p>
+                    <div class="deco">🌟💙</div>
+                </div>
+            </div>
+
+            <!--FOTO 12 Y POEMA 12-->
+            <div class="memory-card">
+                <div class="photo-wrapper" onclick="openModal(this)">
+                    <span class="card-badge">#12</span>
+                    <img src="foto12.jpg" alt="Recuerdo 12">
+                </div>
+                <div class="poem-box">
+                    <p>Guardo cada foto como un tesoro sagrado,
+                    porque en cada una veo lo que me hace vibrar,
+                    qué suerte la mía de haberte encontrado
+                    y qué privilegio poderte admirar.</p>
+                    <div class="deco">💎💙</div>
+                </div>
+            </div>
+
+            <!--FOTO 13 Y POEMA 13-->
+            <div class="memory-card">
+                <div class="photo-wrapper" onclick="openModal(this)">
+                    <span class="card-badge">#13</span>
+                    <img src="foto13.jpg" alt="Recuerdo 13">
+                </div>
+                <div class="poem-box">
+                    <p>No necesito un mapa ni brújula en la mano
+                    si al final del camino siempre estás tú,
+                    eres el tesoro más lindo y cercano,
+                    mi pedacito de cielo pintado de azul.</p>
+                    <div class="deco">🧭💙</div>
+                </div>
+            </div>
+
+            <!--FOTO 14 Y POEMA 14-->
+            <div class="memory-card">
+                <div class="photo-wrapper" onclick="openModal(this)">
+                    <span class="card-badge">#14</span>
+                    <img src="foto14.jpg" alt="Recuerdo 14">
+                </div>
+                <div class="poem-box">
+                    <p>Y aunque aquí haya catorce recuerdos reunidos,
+                    nos faltan miles más por vivir y crear,
+                    porque mientras sigan juntos nuestros latidos,
+                    nunca, pero nunca, te dejaré de amar.</p>
+                    <div class="deco">♾️💙</div>
+                </div>
+            </div>
+
+        </div>
+
+        <footer>
+            Espero que te haya gustado 💙
+        </footer>
+    </div>
+
+    <div id="photo-modal" onclick="closeModalOnBackdrop(event)">
+        <div class="modal-card">
+            <button class="close-modal" onclick="closeModal()">✕</button>
+            <img id="modal-img" src="" alt="Foto ampliada">
+            <p id="modal-poem"></p>
+        </div>
+    </div>
+
+    <script>
+        // VALIDACIÓN DE FECHA
+        const dateInput = document.getElementById('date-input');
+        const errorMsg = document.getElementById('error-msg');
+        const loginScreen = document.getElementById('login-screen');
+        const mainContent = document.getElementById('main-content');
+        const bgMusic = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-btn');
+        const lyricsBgLayer = document.getElementById('lyrics-bg-layer');
+
+        dateInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') checkDate();
+        });
+
+        dateInput.addEventListener('input', function (e) {
+            let v = e.target.value.replace(/\D/g, '');
+            if (v.length >= 3 && v.length <= 4) {
+                e.target.value = v.slice(0, 2) + '/' + v.slice(2);
+            } else if (v.length >= 5) {
+                e.target.value = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4, 8);
+            } else {
+                e.target.value = v;
+            }
+        });
+
+        function checkDate() {
+            const val = dateInput.value.trim();
+            if (val === '10/10/2025' || val === '10/102025' || val === '10-10-2025') {
+                errorMsg.textContent = '';
+                loginScreen.classList.add('hidden');
+                mainContent.style.display = 'block';
+                lyricsBgLayer.classList.add('active');
+
+                bgMusic.play().catch(() => {
+                    musicBtn.textContent = '▶️ Reproducir Música';
+                });
+
+                syncLyricsWithMusicState();
+                initBouquet3D();
+                startFlowerRain();
+                startSyncedLyricsEngine();
+            } else {
+                errorMsg.textContent = '❌ Fecha incorrecta... ¡vuelve a intentarlo es facil! 💙';
+            }
+        }
+
+        function syncLyricsWithMusicState() {
+            lyricsBgLayer.classList.toggle('paused', bgMusic.paused);
+        }
+
+        function toggleMusic() {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                musicBtn.textContent = '⏸️ Pausar Música';
+            } else {
+                bgMusic.pause();
+                musicBtn.textContent = '▶️ Reproducir Música';
+            }
+            syncLyricsWithMusicState();
+        }
+
+        // LETRA
+        const timedLyrics = [
+            
+            { time: 13,  text: "Oh, oh,oh" },
+            { time: 22, text: "My life will never be the same" },
+            { time: 26, text: "'Cause girl, you came and changed" },
+            { time: 29, text: "The way I walk, the way I talk" },
+            { time: 31, text: "i cannot explain" },
+            { time: 34, text: "These things I feel for you" },
+            { time: 37, text: "But girl, you know it's true" },
+            { time: 39, text: "Stay with me" },
+            { time: 40, text: "Fulfill my dreams" },
+            { time: 42, text: "And I'll be all you need" },
+            { time: 44, text: "Feels so right(girl)" },
+            { time: 47, text: "I've searched for the perfect love  all my life" },
+            { time: 51, text: "(All my life)" },
+            { time: 52, text: "Oh,oh,oh,ooh,feels like I(like I)" },
+            { time: 57, text: "Have finally found a perfect love this time(and i finally found)" },
+            { time: 62, text: "Come on,girl" },
+            { time: 64, text: "You rocked my world,you know you did" },
+            { time: 67, text: "And everything I own I give" },
+            { time: 69, text: "The rarest love who'd think I'd find" },
+            { time: 71, text: "Someone like you to call mine" },
+            { time: 74, text: "You rocked my world,you know you did" },
+            { time: 76, text: "And everything I own I give" },
+            { time: 79, text: "The rarest love who'd think I'd find" },
+            { time: 81, text: "Someone like you to call mine" },
+            { time: 83, text: "My mind" },
+            { time: 84, text: "I knew that love  would bring" },
+            { time: 87, text: "Such happiness I'm in" },
+            { time: 90, text: "I tried to keep my sanity" },
+            { time: 92, text: "I've waited patiently" },
+            { time: 95, text: "Girl,you know it seems" },
+            { time: 97, text: "My life is so complete" },
+            { time: 100, text: "A love tha's true because of you" },
+            { time: 103, text: "Keep doing what you do" },
+            { time: 104, text: "Oh,oh,oh,oh,ooh,think tha I" },
+            { time: 104, text: "Finally found the perfect love I've searched for all my life(searched for all my life)" },
+            { time: 113, text: "Oh,oh,oh,oh,ooh,who's think i'd find" },
+            { time: 118, text: "Such a perfect love tha's awesomely so right" },
+            { time: 122, text: "Oh,oh,oh,girl" },
+            { time: 124, text: "You rocked my world, you know you did(come on,come on,come on)" },
+            { time: 127, text: "Everything I own I give" },
+            { time: 130, text: "The rarest love who'd thind I'd find (girl)" },
+            { time: 132, text: "Someone like you to call mine" },
+            { time: 135, text: "you rocked my world,you know you did" },
+            { time: 137, text: "and everthing I own I give(girl)" },
+            { time: 140, text: "The rarest love who'd think I'd find (girl,girl)" },
+            { time: 142, text: "someone like you to call mine" },
+            { time: 145, text: "you rocked my world,you know you did" },
+            { time: 147, text: "and everthing I own I give" },
+            { time: 150, text: "The rarest love who'd think I'd find" },
+            { time: 152, text: "someone like you to call mine" },
+            { time: 155, text: "you rocked my world, you know you did" },
+            { time: 157, text: "and everthind I own I give" },
+            { time: 160, text: "The rarest love who'd think I'd find" },
+            { time: 162, text: "someone like you to call mine" },
+            { time: 165, text: "and girl,I know that this is love" },
+            { time: 169, text: "I felt the magic's all in the air" },
+            { time: 174, text: "and girl,I'LL never get enough" },
+            { time: 179, text: "That's why I always have to have you here, woo!" },
+            { time: 185, text: "you rocked my world, you know you did" },
+            { time: 187, text: "everthing I own I give (look what you did to me,baby)" },
+            { time: 190, text: "the rarest who'd think I'd find" },
+            { time: 192, text: "someone like you to call mine(you,you,you,you)" },
+            { time: 195, text: "you rocked my world,you know you did(know you did baby)" },
+            { time: 198, text: "and everthing I own I give ('cause you rock my word)" },
+            { time: 200, text: "the rarest love whon I'd find" },
+            { time: 202, text: "someone like you to call mine" },
+            { time: 214, text: "(you rock my world)" },
+            { time: 216, text: "(you rocked my world, you know you did)" },
+            { time: 218, text: "(the way you talk to me)" },
+            { time: 221, text: "(the way you're loving me)" },
+            { time: 223, text: "(the way you,you give it to me)" },
+            { time: 226, text: "(you rocked my world,you know you did)" },
+            { time: 228, text: "(yeah,yeah)" },
+            { time: 231, text: "(you,you,you,yeah,woo)" },
+            { time: 235, text: "(you rocked my wworld, you know you did)you rock my world" },
+            { time: 239, text: "you rock my world," },
+            { time: 242, text: "you rock my world," },
+            { time: 245, text: "come on,girl," },
+            { time: 246, text: "you rocked my world, you know you did" },
+            { time: 248, text: "and everthing I own I give" },
+            { time: 250, text: "the rarest love whon'd tkink I'd find" },
+            { time: 252, text: "someone like you to call mine" },
+            { time: 255, text: "you rocked my world,you know you did" },
+            { time: 257, text: "and everthing Iown I give" },
+            { time: 260, text: "the rarest love who'd think I'd find" },
+            { time: 262, text: "someone like you to call mine" }
+          
+        ];
+
+        let activeCueIndex = -1;
+        let charIndex = 0;
+        let typeTimer = null;
+        let syncPollTimer = null;
+
+        function getCurrentCueIndex(currentSec) {
+            let idx = -1;
+            for (let i = 0; i < timedLyrics.length; i++) {
+                if (currentSec >= timedLyrics[i].time) {
+                    idx = i;
+                } else {
+                    break;
+                }
+            }
+            return idx;
+        }
+
+        function typeActiveCue() {
+            clearTimeout(typeTimer);
+            const typedEl = document.getElementById('typed-lyric');
+            if (!typedEl || activeCueIndex < 0 || !timedLyrics[activeCueIndex]) return;
+
+            if (bgMusic.paused) return;
+
+            const fullText = timedLyrics[activeCueIndex].text;
+            if (charIndex <= fullText.length) {
+                typedEl.textContent = fullText.slice(0, charIndex);
+                charIndex++;
+                typeTimer = setTimeout(typeActiveCue, 48);
+            }
+        }
+
+        function checkSongSync() {
+            syncLyricsWithMusicState();
+            if (bgMusic.paused || timedLyrics.length === 0) return;
+
+            const cueIdx = getCurrentCueIndex(bgMusic.currentTime);
+            if (cueIdx !== -1 && cueIdx !== activeCueIndex) {
+                activeCueIndex = cueIdx;
+                charIndex = 0;
+                typeActiveCue();
+            }
+        }
+
+        function startSyncedLyricsEngine() {
+            clearInterval(syncPollTimer);
+            activeCueIndex = -1;
+            charIndex = 0;
+            checkSongSync();
+
+            syncPollTimer = setInterval(checkSongSync, 150);
+
+            bgMusic.addEventListener('play', () => {
+                syncLyricsWithMusicState();
+                checkSongSync();
+                if (activeCueIndex >= 0 && charIndex < timedLyrics[activeCueIndex].text.length) {
+                    typeActiveCue();
+                }
+            });
+
+            bgMusic.addEventListener('pause', () => {
+                clearTimeout(typeTimer);
+                syncLyricsWithMusicState();
+            });
+
+            bgMusic.addEventListener('seeked', () => {
+                activeCueIndex = -1;
+                checkSongSync();
+            });
+        }
+
+        // LLUVIA DE FLORES
+        function startFlowerRain() {
+            const rainContainer = document.getElementById('flower-rain');
+
+            const svgFlowerTemplates = [
+                `<svg viewBox="0 0 80 80">
+                    <defs>
+                        <radialGradient id="hibBlue" cx="40%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#a8ecff"/>
+                            <stop offset="55%" stop-color="#3a86e8"/>
+                            <stop offset="100%" stop-color="#183f8f"/>
+                        </radialGradient>
+                    </defs>
+                    <g transform="translate(40,40)">
+                        <path d="M0,-4 C-11,-24 -22,-16 -14,0 C-24,10 -14,25 0,10 C14,25 24,10 14,0 C22,-16 11,-24 0,-4 Z" fill="url(#hibBlue)" stroke="#d9f6ff" stroke-width="1.2"/>
+                        <path d="M0,-2 C-8,-18 -16,-12 -10,0 C-18,7 -10,18 0,7 C10,18 18,7 10,0 C16,-12 8,-18 0,-2 Z" fill="none" stroke="#c88ce0" stroke-width="0.9" opacity="0.7"/>
+                        <path d="M0,0 L12,-14" stroke="#ffe66d" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="13" cy="-15" r="3" fill="#ff70a6"/>
+                        <circle cx="0" cy="0" r="3.5" fill="#ffd166"/>
+                    </g>
+                </svg>`,
+                `<svg viewBox="0 0 80 80">
+                    <defs>
+                        <radialGradient id="sakuraGrad" cx="40%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#ffe5ec"/>
+                            <stop offset="65%" stop-color="#ff8fab"/>
+                            <stop offset="100%" stop-color="#e55982"/>
+                        </radialGradient>
+                    </defs>
+                    <g transform="translate(40,40)">
+                        <path d="M0,-5 C-10,-22 -20,-10 -8,2 C-22,6 -16,20 0,9 C16,20 22,6 8,2 C20,-10 10,-22 0,-5 Z" fill="url(#sakuraGrad)" stroke="#fff0f5" stroke-width="1.1"/>
+                        <circle cx="0" cy="0" r="4.5" fill="#ffe066"/>
+                        <circle cx="-2" cy="-1" r="1.3" fill="#d90429"/>
+                        <circle cx="2" cy="1" r="1.3" fill="#d90429"/>
+                    </g>
+                </svg>`,
+                `<svg viewBox="0 0 80 80">
+                    <defs>
+                        <radialGradient id="lilaGrad" cx="35%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#f3d9ff"/>
+                            <stop offset="60%" stop-color="#c88ce0"/>
+                            <stop offset="100%" stop-color="#7b42a8"/>
+                        </radialGradient>
+                    </defs>
+                    <g transform="translate(40,40)">
+                        <ellipse cx="0" cy="-14" rx="8" ry="13" fill="url(#lilaGrad)"/>
+                        <ellipse cx="13" cy="-4" rx="8" ry="13" transform="rotate(72 13 -4)" fill="url(#lilaGrad)"/>
+                        <ellipse cx="8" cy="12" rx="8" ry="13" transform="rotate(144 8 12)" fill="url(#lilaGrad)"/>
+                        <ellipse cx="-8" cy="12" rx="8" ry="13" transform="rotate(216 -8 12)" fill="url(#lilaGrad)"/>
+                        <ellipse cx="-13" cy="-4" rx="8" ry="13" transform="rotate(288 -13 -4)" fill="url(#lilaGrad)"/>
+                        <circle cx="0" cy="0" r="6" fill="#ffd166" stroke="#fff3b0" stroke-width="1.2"/>
+                    </g>
+                </svg>`,
+                `<svg viewBox="0 0 80 80">
+                    <defs>
+                        <radialGradient id="starFlowerGrad" cx="40%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="55%" stop-color="#8ce0ff"/>
+                            <stop offset="100%" stop-color="#3a86ff"/>
+                        </radialGradient>
+                    </defs>
+                    <g transform="translate(40,40)">
+                        <polygon points="0,-22 6,-7 22,-7 9,3 14,19 0,9 -14,19 -9,3 -22,-7 -6,-7" fill="url(#starFlowerGrad)" stroke="#e0f7ff" stroke-width="1"/>
+                        <circle cx="0" cy="0" r="5" fill="#ffd166"/>
+                    </g>
+                </svg>`
+            ];
+
+            function createFlower() {
+                const flower = document.createElement('div');
+                flower.className = 'falling-flower';
+                flower.innerHTML = svgFlowerTemplates[Math.floor(Math.random() * svgFlowerTemplates.length)];
+
+                const startLeft = Math.random() * 100;
+                const size = 24 + Math.random() * 20;
+                const duration = 6.5 + Math.random() * 6;
+                const sway = (Math.random() > 0.5 ? 1 : -1) * (25 + Math.random() * 45) + 'px';
+
+                flower.style.left = startLeft + 'vw';
+                flower.style.width = size + 'px';
+                flower.style.height = size + 'px';
+                flower.style.animationDuration = duration + 's';
+                flower.style.setProperty('--sway', sway);
+
+                rainContainer.appendChild(flower);
+
+                setTimeout(() => {
+                    flower.remove();
+                }, duration * 1000);
+            }
+
+            for (let i = 0; i < 10; i++) {
+                setTimeout(createFlower, i * 220);
+            }
+
+            setInterval(createFlower, 480);
+        }
+
+        // MODAL PARA VER FOTO EN GRANDE
+        function openModal(wrapperEl) {
+            const card = wrapperEl.closest('.memory-card');
+            const imgSrc = wrapperEl.querySelector('img').getAttribute('src');
+            const poemText = card.querySelector('.poem-box p').textContent;
+
+            document.getElementById('modal-img').src = imgSrc;
+            document.getElementById('modal-poem').textContent = poemText;
+            document.getElementById('photo-modal').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('photo-modal').classList.remove('open');
+        }
+
+        function closeModalOnBackdrop(event) {
+            if (event.target.id === 'photo-modal') {
+                closeModal();
+            }
+        }
+
+        // MOTOR DEL RAMO DE FLORES
+        function initBouquet3D() {
+            const canvas = document.getElementById('bouquet-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 550;
+            canvas.height = 450;
+
+            const particles = [];
+            const chars = ['1', '0', '*', '#', '@', '+', '=', ':'];
+
+            function createFlower(cx, cy, cz, radius, colorPalette) {
+                for (let layer = 0; layer < 4; layer++) {
+                    const rLayer = radius * (1 - layer * 0.22);
+                    const petals = 6 - layer;
+                    const points = 90;
+                    for (let i = 0; i < points; i++) {
+                        const theta = (i / points) * Math.PI * 2;
+                        const petalWave = Math.sin(petals * theta) * (rLayer * 0.28);
+                        const r = rLayer + petalWave;
+                        const x = cx + r * Math.cos(theta);
+                        const y = cy + (layer * 6) - (r * 0.25);
+                        const z = cz + r * Math.sin(theta);
+                        const color = colorPalette[layer % colorPalette.length];
+                        particles.push({
+                            x, y, z,
+                            color,
+                            char: chars[Math.floor(Math.random() * chars.length)]
+                        });
+                    }
+                }
+            }
+
+            function createStem(x1, y1, z1, x2, y2, z2) {
+                const steps = 35;
+                for (let i = 0; i <= steps; i++) {
+                    const t = i / steps;
+                    particles.push({
+                        x: x1 + (x2 - x1) * t,
+                        y: y1 + (y2 - y1) * t,
+                        z: z1 + (z2 - z1) * t,
+                        color: i % 2 === 0 ? '#2ecc71' : '#27ae60',
+                        char: '|'
+                    });
+                }
+            }
+
+            function createLeaf(cx, cy, cz, dir) {
+                for (let i = 0; i < 35; i++) {
+                    const t = i / 35;
+                    const width = Math.sin(t * Math.PI) * 18;
+                    for (let w = -width; w <= width; w += 5) {
+                        particles.push({
+                            x: cx + dir * (t * 45),
+                            y: cy - (t * 15) + (w * 0.2),
+                            z: cz + w,
+                            color: '#55efc4',
+                            char: '*'
+                        });
+                    }
+                }
+            }
+
+            for (let h = 0; h < 110; h += 5) {
+                const radius = 12 + (110 - h) * 0.65;
+                const y = 30 + h;
+                for (let a = 0; a < Math.PI * 2; a += 0.22) {
+                    particles.push({
+                        x: radius * Math.cos(a),
+                        y: y,
+                        z: radius * Math.sin(a),
+                        color: h < 15 ? '#ff7675' : '#dfe6e9',
+                        char: h < 15 ? '=' : '.'
+                    });
+                }
+            }
+
+            const flowersConfig = [
+                { x: 0,   y: -75, z: 0,   r: 36, colors: ['#ff2e63', '#ff5e84', '#ff9a9e'] },
+                { x: -55, y: -55, z: 30,  r: 32, colors: ['#ff4757', '#ff6b81', '#ffa502'] },
+                { x: 55,  y: -55, z: 30,  r: 32, colors: ['#ff2e63', '#ff7eb3', '#ffd32a'] },
+                { x: -45, y: -60, z: -40, r: 30, colors: ['#4fa3e3', '#8ce0ff', '#c88ce0'] },
+                { x: 45,  y: -60, z: -40, r: 30, colors: ['#ffd32a', '#fffa65', '#ff9f1a'] },
+                { x: 0,   y: -45, z: 55,  r: 28, colors: ['#ff4d6d', '#ff8fa3', '#fff0f3'] },
+                { x: 0,   y: -65, z: -55, r: 28, colors: ['#ff2e63', '#ff758f', '#ffb3c1'] }
+            ];
+
+            flowersConfig.forEach(f => {
+                createFlower(f.x, f.y, f.z, f.r, f.colors);
+                createStem(f.x, f.y + 5, f.z, f.x * 0.15, 60, f.z * 0.15);
+            });
+
+            createLeaf(-45, -10, 15, -1);
+            createLeaf(45, -10, -15, 1);
+            createLeaf(-35, 10, -25, -1);
+            createLeaf(35, 10, 25, 1);
+
+            for (let s = 0; s < 35; s++) {
+                particles.push({
+                    x: (Math.random() - 0.5) * 260,
+                    y: (Math.random() - 0.5) * 240 - 20,
+                    z: (Math.random() - 0.5) * 260,
+                    color: '#ffffff',
+                    char: '✦'
+                });
+            }
+
+            let angle = 0;
+
+            function render() {
+                ctx.fillStyle = 'rgba(3, 7, 17, 0.35)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                angle += 0.018;
+                const cosA = Math.cos(angle);
+                const sinA = Math.sin(angle);
+
+                const projected = particles.map(p => {
+                    const rx = p.x * cosA - p.z * sinA;
+                    const rz = p.z * cosA + p.x * sinA;
+                    const fov = 320;
+                    const scale = fov / (fov + rz + 120);
+                    return {
+                        sx: canvas.width / 2 + rx * scale * 1.45,
+                        sy: canvas.height / 2 + p.y * scale * 1.45 + 15,
+                        z: rz,
+                        scale: scale,
+                        color: p.color,
+                        char: p.char
+                    };
+                });
+
+                projected.sort((a, b) => b.z - a.z);
+
+                ctx.font = 'bold 12px monospace';
+                ctx.textAlign = 'center';
+
+                for (const p of projected) {
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = Math.max(0.25, Math.min(1, p.scale));
+                    ctx.fillText(p.char, p.sx, p.sy);
+                }
+                ctx.globalAlpha = 1;
+
+                requestAnimationFrame(render);
+            }
+
+            render();
+        }
+    </script>
+</body>
+</html>
